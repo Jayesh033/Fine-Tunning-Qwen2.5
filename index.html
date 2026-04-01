@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen Python AI — Premium Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- highlight.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/tokyo-night-dark.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #0a0c10;
+            --bg-card: #111418;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.2);
+            --border: #22272e;
+            --text-main: #e6edf3;
+            --text-muted: #848d97;
+        }
+
+        * { margin:0; padding:0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* 🌌 Header */
+        header {
+            padding: 1.25rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 12, 16, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 99px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent-glow);
+            color: var(--accent);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 📦 Grid Layout */
+        main {
+            display: grid;
+            grid-template-columns: 320px 320px 1fr;
+            gap: 1.25rem;
+            padding: 2rem;
+            flex: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            padding-left: 4px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: border-color 0.2s;
+        }
+
+        .card:focus-within {
+            border-color: var(--accent);
+        }
+
+        /* 📝 Text Inputs */
+        textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 1.25rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+        }
+
+        textarea::placeholder { color: #484f58; }
+
+        /* ✨ Code Viewer */
+        .code-wrapper {
+            flex: 1;
+            background: #0d1117;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .code-header {
+            padding: 0.75rem 1.25rem;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-container {
+            padding: 1.5rem;
+            height: calc(100% - 40px);
+            overflow: auto;
+        }
+
+        pre { 
+            margin: 0; 
+            white-space: pre-wrap !important; /* CRITICAL FIX: Proper line breaks */
+            word-wrap: break-word;
+        }
+
+        code { 
+            font-family: 'Fira Code', monospace; 
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* 🚀 Action Bar */
+        .bottom-bar {
+            padding: 1.5rem 2.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-main);
+        }
+
+        .btn-main {
+            background: var(--accent);
+            color: var(--bg-main);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.1s, filter 0.2s;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .btn-main:hover { transform: translateY(-1px); filter: brightness(1.1); }
+        .btn-main:active { transform: translateY(0); }
+        .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* 📊 Metrics */
+        .metrics {
+            margin-top: 1rem;
+            display: flex;
+            gap: 2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            justify-content: center;
+        }
+
+        .metrics span b { color: var(--text-main); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+        @media (max-width: 1000px) {
+            main { grid-template-columns: 1fr; }
+            main > div { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fas fa-bolt"></i>
+            <span>QWEN PYTHON STUDIO</span>
+        </div>
+        <div class="status-pill" id="api-status">
+            <i class="fas fa-circle" style="font-size: 7px;"></i>
+            <span>INITIALIZING...</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="column">
+            <div class="label">Instruction</div>
+            <div class="card">
+                <textarea id="instruction" placeholder="E.g. Create a function to check if a word is a palindrome..."></textarea>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="label">Input Context (Optional)</div>
+            <div class="card">
+                <textarea id="context" placeholder="E.g. [ 'racecar', 'hello', 'madam' ]"></textarea>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="label">AI Generated Outcome</div>
+            <div class="code-wrapper">
+                <div class="code-header">
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:600;">PYTHON 3.10</span>
+                    <button onclick="copyCode()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i class="far fa-copy"></i></button>
+                </div>
+                <div class="code-container" id="output-box">
+                    <pre><code class="language-python" id="generated-code"># Click generate to start...</code></pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="bottom-bar">
+        <div style="width: 100%; text-align: center;">
+            <button class="btn-main" id="generate-btn" onclick="generateCode()">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                GENERATE CODE
+            </button>
+            <div class="metrics">
+                <span>Latency: <b id="m-latency">0ms</b></span>
+                <span>Tokens: <b id="m-tokens">0</b></span>
+                <span>System: <b id="m-device">CPU</b></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script>
+        const btn = document.getElementById('generate-btn');
+        const codeOutput = document.getElementById('generated-code');
+
+        async function updateStatus() {
+            try {
+                const r = await fetch('/health');
+                const d = await r.json();
+                document.getElementById('api-status').innerHTML = `<i class="fas fa-circle" style="color:#238636; font-size: 7px;"></i> ONLINE`;
+                document.getElementById('m-device').innerText = d.device.toUpperCase();
+            } catch(e) {
+                document.getElementById('api-status').innerHTML = `<i class="fas fa-circle" style="color:#da3633; font-size: 7px;"></i> OFFLINE`;
+            }
+        }
+        updateStatus();
+
+        async function generateCode() {
+            const instr = document.getElementById('instruction').value.trim();
+            if(!instr) return;
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> GENERATING...`;
+            codeOutput.innerText = "# Thinking...";
+            hljs.highlightElement(codeOutput);
+
+            try {
+                const res = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        instruction: instr,
+                        input: document.getElementById('context').value.trim()
+                    })
+                });
+                const data = await res.json();
+                
+                // CRITICAL: Ensure we use innerText and force re-highlight
+                codeOutput.innerText = data.response;
+                document.getElementById('m-latency').innerText = data.latency_ms + "ms";
+                document.getElementById('m-tokens').innerText = data.tokens_generated;
+                
+                hljs.highlightElement(codeOutput);
+            } catch(e) {
+                codeOutput.innerText = "# Generation failed. Please try again.";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-wand-magic-sparkles"></i> GENERATE CODE`;
+            }
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(codeOutput.innerText);
+            alert("Copied!");
+        }
+    </script>
+</body>
+</html>

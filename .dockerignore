@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.env
+.venv/
+venv/
+outputs/
+qwen-python-model/
+.cache/
+*.log
+.git/
+.gitignore
+requirements-train.txt
+train.py
+*.ipynb
