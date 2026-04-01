@@ -7,3 +7,7 @@ outputs/
 qwen-python-model/
 .cache/
 *.log
+*.png
+*.jpg
+*.jpeg
+*.gif
