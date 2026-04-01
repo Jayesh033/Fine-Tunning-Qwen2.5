@@ -2,7 +2,6 @@
 
 > **Fine-tuned `Qwen2.5-0.5B` on 18k Python instruction examples, served via a high-performance FastAPI backend and a premium interactive dashboard.**
 
-![Dashboard Preview](dashboard.png)
 
 🤗 **Model on HuggingFace:** [jayesh1234343/qwen-python-instruct](https://huggingface.co/jayesh1234343/qwen-python-instruct)
 
