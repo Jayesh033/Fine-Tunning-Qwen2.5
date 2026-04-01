@@ -1,3 +1,12 @@
+---
+title: Qwen 2.5 FineTunning
+emoji: 🌌
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
+---
+
 # 🚀 Qwen Python Instruction Model — AI Studio
 
 > **Fine-tuned `Qwen2.5-0.5B` on 18k Python instruction examples, served via a high-performance FastAPI backend and a premium interactive dashboard.**
