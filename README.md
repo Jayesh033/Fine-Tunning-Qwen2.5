@@ -1,11 +1,3 @@
----
-title: Qwen 2.5 FineTunning
-emoji: 🌌
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-pinned: false
----
 
 # 🚀 Qwen Python Instruction Model — AI Studio
 
