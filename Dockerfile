@@ -26,7 +26,6 @@ RUN pip install --no-cache-dir --upgrade pip \
 # ─── App source ───────────────────────────────────────────────────────────────
 COPY app.py .
 COPY index.html .
-COPY dashboard.png .
 
 # ─── Expose API port ──────────────────────────────────────────────────────────
 EXPOSE 7860

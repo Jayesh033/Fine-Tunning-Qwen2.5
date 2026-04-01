@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -33,7 +34,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # ─── Configuration ────────────────────────────────────────────────────────────
-MODEL_NAME     = os.getenv("MODEL_NAME", "jayesh1234343/qwen-python-instruct")
+ADAPTER_NAME   = os.getenv("MODEL_NAME", "jayesh1234343/qwen-python-instruct")
+BASE_MODEL     = "Qwen/Qwen2.5-0.5B"   # base model the adapter was trained on
 MAX_NEW_TOKENS = int(os.getenv("MAX_NEW_TOKENS", 300))
 DEVICE_PREF    = os.getenv("DEVICE", "auto")
 
@@ -44,47 +46,67 @@ _device    = None
 
 
 def _load_model():
-    """Load tokenizer and model once at startup."""
+    """
+    Load tokenizer from the adapter repo, then load the base Qwen model
+    and apply the fine-tuned LoRA adapter on top (PEFT pattern).
+    """
     global _tokenizer, _model, _device
 
-    logger.info(f"Loading tokenizer from: {MODEL_NAME}")
+    hf_token = os.getenv("HF_TOKEN")
+
+    # ── Tokenizer (from adapter repo — it stores the tokenizer files) ──────────
+    logger.info(f"Loading tokenizer from adapter: {ADAPTER_NAME}")
     _tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_NAME, 
-        trust_remote_code=True, 
-        token=os.getenv("HF_TOKEN")
+        ADAPTER_NAME,
+        trust_remote_code=True,
+        token=hf_token,
     )
 
     has_gpu = torch.cuda.is_available()
     logger.info(f"CUDA available: {has_gpu}")
 
-    load_kwargs = dict(
-        trust_remote_code=True, 
-        token=os.getenv("HF_TOKEN")
-    )
-
+    # ── Base model ─────────────────────────────────────────────────────────────
+    logger.info(f"Loading base model: {BASE_MODEL}")
     if has_gpu:
         try:
-            # Attempt 4-bit quantization (requires bitsandbytes + CUDA)
-            load_kwargs.update(load_in_4bit=True, device_map="auto")
-            logger.info("Loading model with 4-bit quantization...")
-            _model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, **load_kwargs)
+            base = AutoModelForCausalLM.from_pretrained(
+                BASE_MODEL,
+                trust_remote_code=True,
+                load_in_4bit=True,
+                device_map="auto",
+                token=hf_token,
+            )
             _device = "cuda"
         except Exception as e:
-            logger.warning(f"4-bit load failed ({e}), falling back to fp16...")
-            load_kwargs = dict(
+            logger.warning(f"4-bit failed ({e}), falling back to fp16")
+            base = AutoModelForCausalLM.from_pretrained(
+                BASE_MODEL,
                 trust_remote_code=True,
                 torch_dtype=torch.float16,
                 device_map="auto",
+                token=hf_token,
             )
-            _model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, **load_kwargs)
             _device = "cuda"
     else:
-        logger.info("No GPU detected — loading model on CPU (inference will be slow).")
-        _model = AutoModelForCausalLM.from_pretrained(
-            MODEL_NAME, trust_remote_code=True, torch_dtype=torch.float32
+        logger.info("No GPU — loading base model on CPU.")
+        base = AutoModelForCausalLM.from_pretrained(
+            BASE_MODEL,
+            trust_remote_code=True,
+            torch_dtype=torch.float32,
+            token=hf_token,
         )
-        _model = _model.to("cpu")
         _device = "cpu"
+
+    # ── Apply LoRA adapter ─────────────────────────────────────────────────────
+    logger.info(f"Applying LoRA adapter: {ADAPTER_NAME}")
+    _model = PeftModel.from_pretrained(
+        base,
+        ADAPTER_NAME,
+        token=hf_token,
+    )
+
+    if _device == "cpu":
+        _model = _model.to("cpu")
 
     _model.eval()
     logger.info(f"✅ Model ready on device: {_device}")
